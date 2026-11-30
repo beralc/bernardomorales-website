@@ -135,6 +135,47 @@ button{font:inherit;color:inherit}
 .arow time span{display:block;font-weight:500;color:var(--mute);font-size:13px}
 .arow .pill{white-space:normal;margin-bottom:5px}
 
+/* TFG view */
+.layout.wide{grid-template-columns:minmax(0,1fr)}
+.tfg{padding:clamp(20px,3vw,32px)}
+.stable td:nth-child(2){white-space:nowrap}
+@media(max-width:1100px){.stable td:nth-child(2){white-space:normal}}
+.tfg h2{margin:0;font-size:clamp(24px,3vw,32px);font-weight:900;letter-spacing:-.025em}
+.tfg .lead{color:var(--mute);margin:4px 0 0}
+.tgrid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:40px;margin-top:22px}
+.tgrid h3{margin:0 0 12px;font-size:17px;font-weight:900}
+.steps{list-style:none;margin:0;padding:0;position:relative}
+.steps li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:12px;align-items:start;padding:0 0 18px;position:relative}
+.steps li::before{content:"";position:absolute;left:8px;top:16px;bottom:0;width:2px;background:var(--line)}
+.steps li:last-child::before{display:none}
+.steps .dot{width:18px;height:18px;border-radius:50%;border:3px solid var(--tfg);background:#fff;position:relative;z-index:1}
+.steps li.done .dot{background:var(--tfg)}
+.steps li.next .dot{border-color:var(--gold);box-shadow:0 0 0 4px rgba(245,158,11,.2)}
+.steps b{display:block;font-weight:700;line-height:1.3}
+.steps span{color:var(--mute);font-size:14px}
+.steps em{font-style:normal;font-size:13px;font-weight:700;white-space:nowrap;padding:2px 9px;border-radius:999px;background:var(--surf2);color:#334155}
+.steps li.next em{background:#fffbeb;color:#92400e}
+.steps li.done em{color:var(--mute)}
+.conv{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:6px 0 12px}
+.areas{display:grid;gap:8px;margin-bottom:20px}
+.area{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:14px}
+.area .bar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--surf2);overflow:hidden}
+.area .bar i{display:block;height:100%;background:var(--tfg);border-radius:3px}
+.tscroll{overflow-x:auto}
+.stable{width:100%;border-collapse:collapse;font-size:14px}
+.stable th{text-align:left;font-size:13px;color:var(--mute);font-weight:700;padding:0 10px 8px 0;border-bottom:1px solid var(--line)}
+.stable td{padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.stable td b{font-weight:700}
+.stable a{color:var(--primary);text-decoration:none;overflow-wrap:anywhere}
+.stable a:hover{text-decoration:underline}
+.thead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.thead h3{margin:0}
+.copy{border:0;background:var(--primary);color:#fff;font-weight:700;font-size:14px;padding:9px 16px;border-radius:999px;cursor:pointer;min-height:40px}
+.copy:hover{background:#1e3a8a}
+.priv{padding:16px 18px;border-radius:16px;background:var(--surf2);color:#334155;font-size:15px}
+@media(max-width:900px){.tgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stable thead{display:none}.stable tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stable td{border:0;padding:2px 0}}
+
 /* hover detail */
 .tip{position:fixed;inset:auto;margin:0;z-index:60;width:max-content;max-width:min(320px,calc(100vw - 16px));background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 40px -12px rgba(15,23,42,.30);padding:14px 16px;font-size:14px}
 @supports (position-area: block-end){.tip.anch{position-anchor:--day;position-area:block-end span-all;position-try-fallbacks:flip-block,flip-inline,flip-block flip-inline;margin:6px}}
@@ -174,6 +215,7 @@ button{font:inherit;color:inherit}
       <div class="seg" role="group" aria-label="Vista">
         <button id="v-mes" aria-pressed="true">Mes</button>
         <button id="v-agenda" aria-pressed="false">Agenda</button>
+        <button id="v-tfg" aria-pressed="false">TFG</button>
       </div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Meses"></nav>
@@ -192,7 +234,8 @@ button{font:inherit;color:inherit}
         <div class="grid" id="grid"></div>
       </div>
       <div class="card agenda" id="agenda" hidden></div>
-      <div class="legend">
+      <div class="card tfg" id="tfgView" hidden></div>
+      <div class="legend" id="legend">
         <span><i style="background:#fff1f3;border:1px solid #fecdd3"></i>Festivo VIU</span>
         <span><i style="background:repeating-linear-gradient(135deg,transparent 0 3px,#94a3b8 3px 4px)"></i>No lectivo</span>
         <span><i style="background:var(--ex)"></i>Exámenes 1ª conv.</span>
@@ -348,12 +391,53 @@ function filters(){
 }
 $("dls").innerHTML=dl.map(([d,t])=>{const [mm,dd]=d.split("-");const past=new Date("2027-"+d+"T23:59")<now;return `<li class="${past?"past":""}"><time>${+dd} ${MS[+mm-1]}</time><span>${esc(t)}</span></li>`}).join("");
 
+/* TFG: students are personal data and are only filled in the private copy, never on the public site */
+const STUDENTS=[];
+const TFG_STEPS=[
+  ["1ª convocatoria",[
+    ["2026-10-14","Tutoría colectiva TFG",""],
+    ["2026-10-19","Seminarios de investigación","19 y 26 oct · 2, 9 y 16 nov"],
+    ["2027-05-28","Entrega del borrador",""],
+    ["2027-06-21","Depósito del TFG",""],
+    ["2027-07-05","Periodo de defensa","5–9 jul 2027"]]],
+  ["2ª convocatoria",[
+    ["2027-07-23","Entrega del borrador",""],
+    ["2027-09-06","Depósito del TFG",""],
+    ["2027-09-20","Periodo de defensa","20–24 sep 2027"]]]
+];
+function tfg(){
+  const today=new Date();today.setHours(0,0,0,0);
+  const all=TFG_STEPS.flatMap(c=>c[1]);
+  const nextD=(all.find(s=>new Date(s[0]+"T00:00")>=today)||[])[0];
+  const MSL=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  const fmt=d=>{const x=new Date(d+"T12:00");return `${x.getDate()} ${MSL[x.getMonth()]} ${x.getFullYear()}`};
+  const steps=TFG_STEPS.map(([conv,list])=>`<p class="conv">${conv}</p><ol class="steps">${list.map(([d,t,sub])=>{
+    const days=Math.round((new Date(d+"T00:00")-today)/864e5),cls=days<0?"done":d===nextD?"next":"";
+    const badge=days<0?"hecho":days===0?"hoy":`faltan ${days} días`;
+    return `<li class="${cls}"><span class="dot"></span><div><b>${t}</b><span>${sub||fmt(d)}</span></div><em>${badge}</em></li>`}).join("")}</ol>`).join("");
+  let right;
+  if(STUDENTS.length){
+    const counts={};STUDENTS.forEach(s=>counts[s[3]]=(counts[s[3]]||0)+1);
+    const max=Math.max(...Object.values(counts));
+    right=`<h3>Áreas temáticas</h3><div class="areas">${Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([a,n])=>`<div class="area"><span>${esc(a)}</span><b>${n}</b><span class="bar"><i style="width:${n/max*100}%"></i></span></div>`).join("")}</div>
+    <div class="thead"><h3>Estudiantes (${STUDENTS.length})</h3><button class="copy" id="copyMails" type="button">Copiar emails</button></div>
+    <div class="tscroll"><table class="stable"><thead><tr><th>Estudiante</th><th>Email</th><th>Área</th></tr></thead><tbody>${STUDENTS.map(([ap,no,em,ar])=>`<tr><td><b>${esc(ap)}</b>, ${esc(no)}</td><td><a href="mailto:${esc(em)}">${esc(em)}</a></td><td>${esc(ar)}</td></tr>`).join("")}</tbody></table></div>`;
+  }else{
+    right=`<h3>Estudiantes</h3><p class="priv">La lista de estudiantes es privada y no se publica en esta página.</p>`;
+  }
+  $("tfgView").innerHTML=`<h2>Trabajo Fin de Grado</h2><p class="lead">80GEPR · Grado en Educación Primaria · edición octubre 2026-27</p><div class="tgrid"><div>${steps}</div><div>${right}</div></div>`;
+  const cb=$("copyMails");
+  if(cb)cb.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(STUDENTS.map(s=>s[2]).join(", "));cb.textContent="Copiados ✓"}catch(e){cb.textContent="No se pudo copiar"}setTimeout(()=>cb.textContent="Copiar emails",2000)});
+}
+
 function render(){
   tabs();filters();detail();
-  const mes=st.view==="mes";
-  $("monthCard").hidden=!mes;$("agenda").hidden=mes;
-  $("v-mes").setAttribute("aria-pressed",mes);$("v-agenda").setAttribute("aria-pressed",!mes);
-  mes?month():agenda();
+  const v=st.view;
+  $("monthCard").hidden=v!=="mes";$("agenda").hidden=v!=="agenda";$("tfgView").hidden=v!=="tfg";$("legend").hidden=v==="tfg";
+  document.querySelector(".layout").classList.toggle("wide",v==="tfg");document.querySelector(".side").hidden=v==="tfg";
+  const w=document.querySelector(".warn");if(w)w.hidden=v==="tfg";
+  ["mes","agenda","tfg"].forEach(x=>$("v-"+x).setAttribute("aria-pressed",v===x));
+  if(v==="mes")month();else if(v==="agenda")agenda();else tfg();
 }
 const firstIn=m=>{const days=new Date(2027,m+1,0).getDate();for(let d=1;d<=days;d++){if(vis(key(m,d)).length)return key(m,d)}return null};
 const go=m=>{st.m=Math.max(0,Math.min(6,m));st.sel=firstIn(st.m);render()};
@@ -363,6 +447,8 @@ $("prev").addEventListener("click",()=>go(st.m-1));
 $("next").addEventListener("click",()=>go(st.m+1));
 $("v-mes").addEventListener("click",()=>{st.view="mes";render()});
 $("v-agenda").addEventListener("click",()=>{st.view="agenda";render()});
+$("v-tfg").addEventListener("click",()=>{st.view="tfg";render()});
+if(location.hash==="#tfg")st.view="tfg";
 $("filters").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.on[b.dataset.s]=!st.on[b.dataset.s];render();$("f-"+b.dataset.s)?.focus()});
 $("grid").addEventListener("click",e=>{const c=e.target.closest(".cell[data-k]");if(!c)return;hide();st.sel=c.dataset.k;detail();document.querySelectorAll(".cell[aria-selected=true]").forEach(x=>x.setAttribute("aria-selected","false"));c.setAttribute("aria-selected","true")});
 $("agenda").addEventListener("click",e=>{const r=e.target.closest(".arow");if(!r)return;st.sel=r.dataset.k;detail()});

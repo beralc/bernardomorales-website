@@ -119,6 +119,8 @@ button{font:inherit;color:inherit}
 .filters button[aria-pressed=true] .box{background:var(--c)}
 .filters button[aria-pressed=true] .box::after{content:"";width:9px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
 .filters .lbl{flex:1}
+.fgroup{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:12px 10px 2px}
+.fgroup:first-child{margin-top:0}
 .filters small{color:var(--mute);font-size:13px;font-weight:500;white-space:nowrap}
 .dls{list-style:none;margin:0;padding:0;max-height:360px;overflow:auto}
 .dls li{display:grid;grid-template-columns:4.8em minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
@@ -412,15 +414,19 @@ function detail(){
   $("detail").innerHTML=(data.eventsError?`<p class="formerr">No se pudieron cargar tus eventos guardados.</p>`:"")+
     (st.sel?dayHTML(st.sel,true):`<p class="dhead">Elige un día</p><p class="empty">Toca o haz clic en un día del calendario para ver todo lo que tienes.</p>`);
 }
+const UNIS=[...new Set(Object.values(SCH.subjects).map(v=>v.uni||"Otras"))];
 function filters(){
-  $("filters").innerHTML=Object.entries(S).map(([s,v])=>`<button id="f-${s}" data-s="${s}" aria-pressed="${st.on[s]}" style="--c:${v.c}"><span class="box"></span><span class="lbl">${v.n}</span><small>${v.h?v.h.replace(/:00/g,""):""}</small></button>`).join("");
+  const btn=([s,v])=>`<button id="f-${s}" data-s="${s}" aria-pressed="${st.on[s]}" style="--c:${v.c}"><span class="box"></span><span class="lbl">${esc(v.n)}</span><small>${v.h?v.h.replace(/:00/g,""):""}</small></button>`;
+  $("filters").innerHTML=UNIS.map(u=>`<p class="fgroup">${esc(u)}</p>`+Object.entries(SCH.subjects).filter(([,v])=>(v.uni||"Otras")===u).map(btn).join("")).join("")+
+    `<p class="fgroup">Personal</p>`+btn(["own",S.own]);
 }
 $("dls").innerHTML=dl.map(([d,t])=>{const [mm,dd]=d.split("-");const past=new Date("2027-"+d+"T23:59")<now;return `<li class="${past?"past":""}"><time>${+dd} ${MS[+mm-1]}</time><span>${esc(t)}</span></li>`}).join("");
 
 /* ---------- add / edit / delete your own events ---------- */
 function openForm(ev,dateKey){
   const e=ev||{title:"",date:"2027-"+dateKey,start:"",end:"",subject:"",note:""};
-  const opts=[["","Ninguna"],...Object.entries(SCH.subjects).map(([k,v])=>[k,v.n])].map(([k,n])=>`<option value="${k}"${e.subject===k?" selected":""}>${esc(n)}</option>`).join("");
+  const opt=(k,n)=>`<option value="${k}"${e.subject===k?" selected":""}>${esc(n)}</option>`;
+  const opts=opt("","Ninguna")+UNIS.map(u=>`<optgroup label="${esc(u)}">${Object.entries(SCH.subjects).filter(([,v])=>(v.uni||"Otras")===u).map(([k,v])=>opt(k,v.n)).join("")}</optgroup>`).join("");
   $("detail").innerHTML=`<form class="evform" id="evForm" novalidate>
     <p class="dhead">${ev?"Editar evento":"Nuevo evento"}</p>
     <label for="ef-title">Título</label><input id="ef-title" maxlength="120" required value="${esc(e.title)}" placeholder="Ej. Tutoría con Lara">

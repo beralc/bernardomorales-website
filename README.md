@@ -174,3 +174,19 @@ For questions or support, contact Bernardo directly.
 ---
 
 Built with care for digital communication excellence.
+
+## CSS build
+
+Tailwind is compiled to static files instead of using the Tailwind CDN script:
+
+- `assets/css/index.css` ← `tailwind.index.config.js` (index.html)
+- `assets/css/ai-portfolio.css` ← `tailwind.portfolio.config.js` (ai-portfolio.html)
+
+After changing Tailwind classes in either page, run:
+
+```sh
+npm install
+npm run build:css
+```
+
+and commit the regenerated files in `assets/css/`. The `/calendar` page uses its own plain CSS.

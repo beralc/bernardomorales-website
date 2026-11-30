@@ -160,56 +160,16 @@
     <!-- AOS Animation Library -->
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 
-    <!-- Load Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Compiled Tailwind CSS (npm run build:css) -->
+    <link rel="stylesheet" href="assets/css/index.css">
     <!-- Load Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <script src="https://unpkg.com/lucide@1.84.0/dist/umd/lucide.min.js"></script>
 
-    <!-- Custom Tailwind Configuration -->
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        'primary': '#1E40AF', // Deep Navy Blue
-                        'secondary': '#F59E0B', // Rich Gold/Amber
-                        'accent': '#FBBF24', // Bright Gold
-                        'dark-bg': '#0F172A', // Very Dark Navy
-                        'light-bg': '#F8FAFC', // Off White
-                    },
-                    animation: {
-                        'gradient': 'gradient 8s linear infinite',
-                        'float': 'float 6s ease-in-out infinite',
-                        'glow': 'glow 2s ease-in-out infinite alternate',
-                    },
-                    keyframes: {
-                        gradient: {
-                            '0%, 100%': {
-                                'background-size': '200% 200%',
-                                'background-position': 'left center'
-                            },
-                            '50%': {
-                                'background-size': '200% 200%',
-                                'background-position': 'right center'
-                            },
-                        },
-                        float: {
-                            '0%, 100%': { transform: 'translateY(0px)' },
-                            '50%': { transform: 'translateY(-20px)' },
-                        },
-                        glow: {
-                            '0%': { 'box-shadow': '0 0 20px rgba(245, 158, 11, 0.5)' },
-                            '100%': { 'box-shadow': '0 0 40px rgba(245, 158, 11, 0.8), 0 0 60px rgba(30, 64, 175, 0.5)' },
-                        }
-                    }
-                }
-            }
-        }
-    </script>
     <style>
+        html, body {
+            overflow-x: clip;
+        }
+
         html {
             scroll-behavior: smooth;
             font-family: 'Inter', sans-serif;
@@ -317,7 +277,7 @@
             </a>
 
             <!-- Mobile Hamburger Button -->
-            <button id="mobile-menu-button" class="md:hidden p-2 text-dark-bg hover:text-primary transition-colors">
+            <button id="mobile-menu-button" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu" class="md:hidden p-2 text-dark-bg hover:text-primary transition-colors">
                 <i data-lucide="menu" class="w-7 h-7"></i>
             </button>
         </nav>
@@ -363,7 +323,7 @@
 
             <!-- Right: Professional Photo -->
             <div class="hidden md:flex justify-center items-center" data-aos="fade-left" data-aos-duration="1000" data-aos-delay="200">
-                <img src="assets/images/image_Bernardo.jpg" alt="Bernardo - Digital Communication Expert" class="w-[420px] h-[500px] rounded-3xl shadow-xl border-4 border-secondary object-cover transform hover:scale-105 transition duration-500">
+                <picture><source srcset="assets/images/image_Bernardo-840.webp" type="image/webp"><img src="assets/images/image_Bernardo-840.jpg" alt="Bernardo Morales" width="420" height="500" fetchpriority="high" class="w-[420px] h-[500px] rounded-3xl shadow-xl border-4 border-secondary object-cover transform hover:scale-105 transition duration-500"></picture>
             </div>
         </div>
     </section>
@@ -593,11 +553,11 @@
             <!-- Google Certification Badges -->
             <div class="flex flex-wrap justify-center items-center gap-12 mb-16">
                 <div class="flex flex-col items-center" data-aos="zoom-in" data-aos-delay="50">
-                    <img src="assets/images/google-certified-trainer.png" alt="Google for Education Certified Trainer" class="h-40 w-auto hover:opacity-90 transition-opacity duration-300 shadow-lg rounded-lg">
+                    <img loading="lazy" decoding="async" src="assets/images/google-certified-trainer.png" alt="Google for Education Certified Trainer" class="h-40 w-auto hover:opacity-90 transition-opacity duration-300 shadow-lg rounded-lg">
                     <span class="text-sm font-bold text-gray-700 mt-3">Google Certified Trainer</span>
                 </div>
                 <div class="flex flex-col items-center" data-aos="zoom-in" data-aos-delay="100">
-                    <img src="assets/images/google-certified-educator.png" alt="Gemini Certified Educator" class="h-40 w-auto hover:opacity-90 transition-opacity duration-300 shadow-lg rounded-lg">
+                    <img loading="lazy" decoding="async" src="assets/images/google-certified-educator.png" alt="Gemini Certified Educator" class="h-40 w-auto hover:opacity-90 transition-opacity duration-300 shadow-lg rounded-lg">
                     <span class="text-sm font-bold text-gray-700 mt-3">Gemini Certified Educator</span>
                 </div>
             </div>
@@ -702,17 +662,22 @@
 
                 <!-- Form -->
                 <form id="contact-form" action="https://formspree.io/f/xykyzdza" method="POST" class="space-y-6">
-                    <input type="text" name="name" placeholder="Your Name" class="w-full p-5 border-2 border-gray-200 rounded-2xl focus:ring-2 focus:ring-primary focus:border-primary transition duration-300 text-lg font-medium" required>
-                    <input type="email" name="email" placeholder="Your Email Address" class="w-full p-5 border-2 border-gray-200 rounded-2xl focus:ring-2 focus:ring-primary focus:border-primary transition duration-300 text-lg font-medium" required>
-                    <input type="text" name="organization" placeholder="Your Organization/Institution" class="w-full p-5 border-2 border-gray-200 rounded-2xl focus:ring-2 focus:ring-primary focus:border-primary transition duration-300 text-lg font-medium">
-                    <select name="service" class="w-full p-5 border-2 border-gray-200 rounded-2xl focus:ring-2 focus:ring-primary focus:border-primary transition duration-300 text-lg font-medium" required>
+                    <label for="cf-name" class="sr-only">Your name</label>
+                    <input type="text" id="cf-name" name="name" autocomplete="name" placeholder="Your Name" class="w-full p-5 border-2 border-gray-200 rounded-2xl focus:ring-2 focus:ring-primary focus:border-primary transition duration-300 text-lg font-medium" required>
+                    <label for="cf-email" class="sr-only">Your email address</label>
+                    <input type="email" id="cf-email" name="email" autocomplete="email" placeholder="Your Email Address" class="w-full p-5 border-2 border-gray-200 rounded-2xl focus:ring-2 focus:ring-primary focus:border-primary transition duration-300 text-lg font-medium" required>
+                    <label for="cf-org" class="sr-only">Your organization or institution</label>
+                    <input type="text" id="cf-org" name="organization" autocomplete="organization" placeholder="Your Organization/Institution" class="w-full p-5 border-2 border-gray-200 rounded-2xl focus:ring-2 focus:ring-primary focus:border-primary transition duration-300 text-lg font-medium">
+                    <label for="cf-service" class="sr-only">Service you are interested in</label>
+                    <select id="cf-service" name="service" class="w-full p-5 border-2 border-gray-200 rounded-2xl focus:ring-2 focus:ring-primary focus:border-primary transition duration-300 text-lg font-medium" required>
                         <option value="">Which service are you interested in?</option>
                         <option value="teacher-training">Teacher Training & Professional Development</option>
                         <option value="publishing">ELT Publishing & Editorial Services</option>
                         <option value="edtech">AI EdTech Solutions</option>
                         <option value="other">Other / Not Sure Yet</option>
                     </select>
-                    <textarea name="message" placeholder="Tell me about your project or training needs..." rows="5" class="w-full p-5 border-2 border-gray-200 rounded-2xl focus:ring-2 focus:ring-primary focus:border-primary transition duration-300 text-lg font-medium" required></textarea>
+                    <label for="cf-message" class="sr-only">Your message</label>
+                    <textarea id="cf-message" name="message" placeholder="Tell me about your project or training needs..." rows="5" class="w-full p-5 border-2 border-gray-200 rounded-2xl focus:ring-2 focus:ring-primary focus:border-primary transition duration-300 text-lg font-medium" required></textarea>
                     <button type="submit" class="w-full py-5 bg-primary text-white rounded-2xl text-xl font-black hover:shadow-xl hover:scale-[1.02] transition duration-300">
                         Let's talk! →
                     </button>
@@ -763,7 +728,6 @@
                 const response = await fetch('books_info.csv');
                 const csvText = await response.text();
 
-                console.log('CSV loaded successfully');
 
                 // Parse CSV with proper quote handling
                 function parseCSVLine(line) {
@@ -805,13 +769,11 @@
                     }
                 }
 
-                console.log(`Parsed ${books.length} books`);
 
                 // Separate exam books from graded readers
                 const examBooks = books.filter(book => book.title.toLowerCase().includes('practise and pass'));
                 const gradedReaders = books.filter(book => !book.title.toLowerCase().includes('practise and pass'));
 
-                console.log(`Exam books: ${examBooks.length}, Graded readers: ${gradedReaders.length}`);
 
                 // Function to create book card HTML
                 function createBookCard(book, index, isLarge = false) {
@@ -824,10 +786,9 @@
                         <a href="${book.url}" target="_blank" rel="noopener noreferrer" class="block">
                             <div class="relative overflow-hidden rounded-2xl shadow-lg hover-lift bg-white">
                                 <div class="aspect-[3/4] overflow-hidden bg-gray-100">
-                                    <img src="${book.cover}" alt="${book.title}"
+                                    <img src="${book.cover}" alt="${book.title}" loading="lazy" decoding="async"
                                          class="w-full h-full object-cover transition-opacity duration-300"
-                                         onload="console.log('Image loaded: ${book.title}')"
-                                         onerror="console.error('Failed to load image: ${book.cover}'); this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22400%22%3E%3Crect fill=%22%230F172A%22 width=%22300%22 height=%22400%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 fill=%22%23F59E0B%22 font-size=%2220%22%3EBook Cover%3C/text%3E%3C/svg%3E'">
+                                         onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22400%22%3E%3Crect fill=%22%230F172A%22 width=%22300%22 height=%22400%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 fill=%22%23F59E0B%22 font-size=%2220%22%3EBook Cover%3C/text%3E%3C/svg%3E'">
                                 </div>
                                 <div class="${paddingClasses}">
                                     <h3 class="font-bold ${sizeClasses} text-dark-bg line-clamp-2 group-hover:text-primary transition-colors">
@@ -856,7 +817,6 @@
                 const readersContainer = document.getElementById('readers-container');
                 readersContainer.innerHTML = gradedReaders.map((book, index) => createBookCard(book, index, false)).join('');
 
-                console.log('Books rendered to page');
 
                 // Reinitialize Lucide icons for the new elements
                 lucide.createIcons();
@@ -882,16 +842,20 @@
         const mobileMenuButton = document.getElementById('mobile-menu-button');
         const mobileMenu = document.getElementById('mobile-menu');
 
+        const setMenu = (open) => {
+            mobileMenu.classList.toggle('hidden', !open);
+            mobileMenuButton.setAttribute('aria-expanded', String(open));
+            mobileMenuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        };
+
         mobileMenuButton.addEventListener('click', () => {
-            mobileMenu.classList.toggle('hidden');
+            setMenu(mobileMenu.classList.contains('hidden'));
         });
 
         // Close mobile menu when clicking on a link
         const mobileLinks = mobileMenu.querySelectorAll('a');
         mobileLinks.forEach(link => {
-            link.addEventListener('click', () => {
-                mobileMenu.classList.add('hidden');
-            });
+            link.addEventListener('click', () => setMenu(false));
         });
 
         // Handle contact form submission

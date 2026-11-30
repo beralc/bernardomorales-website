@@ -179,8 +179,8 @@ Built with care for digital communication excellence.
 
 Tailwind is compiled to static files instead of using the Tailwind CDN script:
 
-- `assets/css/index.css` ← `tailwind.index.config.js` (index.html)
-- `assets/css/ai-portfolio.css` ← `tailwind.portfolio.config.js` (ai-portfolio.html)
+- `assets/css/index.css` ← `tailwind.index.config.cjs` (index.html)
+- `assets/css/ai-portfolio.css` ← `tailwind.portfolio.config.cjs` (ai-portfolio.html)
 
 After changing Tailwind classes in either page, run:
 

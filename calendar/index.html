@@ -29,6 +29,7 @@ button{font:inherit;color:inherit}
 .logo span,.gold{color:var(--gold)}
 .back{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#4b5563;text-decoration:none}
 .back:hover{color:var(--primary)}
+.navr{display:flex;align-items:center;gap:22px}
 
 /* hero */
 .hero{background:var(--dark);color:#fff;position:relative;overflow:hidden;padding-block:clamp(48px,7vw,88px) 0}
@@ -200,7 +201,10 @@ button{font:inherit;color:inherit}
 <header class="site">
   <nav class="in">
     <a class="logo" href="/">Bernardo Morales<span>.</span></a>
-    <a class="back" href="/"><span aria-hidden="true">←</span><span class="t">Volver a la web</span></a>
+    <div class="navr">
+      <a class="back" href="/"><span aria-hidden="true">←</span><span class="t">Volver a la web</span></a>
+      <a class="back" href="/api/auth/logout">Cerrar sesión</a>
+    </div>
   </nav>
 </header>
 
@@ -210,7 +214,7 @@ button{font:inherit;color:inherit}
       <div>
         <div class="badge">Docencia · curso 2026-27</div>
         <h1>Calendario <span class="gold">ene–jul 2027</span></h1>
-        <p>Clases, exámenes y fechas límite de la segunda parte del curso. 23GEPR en lunes es una propuesta.</p>
+        <p>Clases, exámenes, fechas límite y TFG de la segunda parte del curso. 23GEPR en lunes es una propuesta.</p>
       </div>
       <div class="seg" role="group" aria-label="Vista">
         <button id="v-mes" aria-pressed="true">Mes</button>
@@ -391,8 +395,18 @@ function filters(){
 }
 $("dls").innerHTML=dl.map(([d,t])=>{const [mm,dd]=d.split("-");const past=new Date("2027-"+d+"T23:59")<now;return `<li class="${past?"past":""}"><time>${+dd} ${MS[+mm-1]}</time><span>${esc(t)}</span></li>`}).join("");
 
-/* TFG: students are personal data and are only filled in the private copy, never on the public site */
-const STUDENTS=[];
+/* TFG: students are personal data. They are never in this file or the repo: /api/tfg returns them
+   from a Vercel environment variable, and only to a signed-in, allowed Google account. */
+let STUDENTS=null,studentsErr="";
+async function loadStudents(){
+  try{
+    const r=await fetch("/api/tfg",{credentials:"same-origin",cache:"no-store"});
+    if(r.status===401){location.href="/login/?next=/calendar/";return}
+    if(!r.ok)throw new Error();
+    STUDENTS=(await r.json()).students||[];
+  }catch{STUDENTS=[];studentsErr="No se pudo cargar la lista de estudiantes."}
+  if(st.view==="tfg")tfg();
+}
 const TFG_STEPS=[
   ["1ª convocatoria",[
     ["2026-10-14","Tutoría colectiva TFG",""],
@@ -415,15 +429,16 @@ function tfg(){
     const days=Math.round((new Date(d+"T00:00")-today)/864e5),cls=days<0?"done":d===nextD?"next":"";
     const badge=days<0?"hecho":days===0?"hoy":`faltan ${days} días`;
     return `<li class="${cls}"><span class="dot"></span><div><b>${t}</b><span>${sub||fmt(d)}</span></div><em>${badge}</em></li>`}).join("")}</ol>`).join("");
+  if(STUDENTS===null)loadStudents();
   let right;
-  if(STUDENTS.length){
+  if(STUDENTS&&STUDENTS.length){
     const counts={};STUDENTS.forEach(s=>counts[s[3]]=(counts[s[3]]||0)+1);
     const max=Math.max(...Object.values(counts));
     right=`<h3>Áreas temáticas</h3><div class="areas">${Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([a,n])=>`<div class="area"><span>${esc(a)}</span><b>${n}</b><span class="bar"><i style="width:${n/max*100}%"></i></span></div>`).join("")}</div>
     <div class="thead"><h3>Estudiantes (${STUDENTS.length})</h3><button class="copy" id="copyMails" type="button">Copiar emails</button></div>
     <div class="tscroll"><table class="stable"><thead><tr><th>Estudiante</th><th>Email</th><th>Área</th></tr></thead><tbody>${STUDENTS.map(([ap,no,em,ar])=>`<tr><td><b>${esc(ap)}</b>, ${esc(no)}</td><td><a href="mailto:${esc(em)}">${esc(em)}</a></td><td>${esc(ar)}</td></tr>`).join("")}</tbody></table></div>`;
   }else{
-    right=`<h3>Estudiantes</h3><p class="priv">La lista de estudiantes es privada y no se publica en esta página.</p>`;
+    right=`<h3>Estudiantes</h3><p class="priv">${STUDENTS===null?"Cargando estudiantes…":studentsErr||"No hay estudiantes asignados."}</p>`;
   }
   $("tfgView").innerHTML=`<h2>Trabajo Fin de Grado</h2><p class="lead">80GEPR · Grado en Educación Primaria · edición octubre 2026-27</p><div class="tgrid"><div>${steps}</div><div>${right}</div></div>`;
   const cb=$("copyMails");

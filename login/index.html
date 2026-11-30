@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Acceso | Bernardo Morales</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/x-icon" href="/assets/FAVICON/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:16px/1.55 Inter,system-ui,sans-serif;background:#0F172A;color:#fff;display:grid;grid-template-rows:auto 1fr;-webkit-font-smoothing:antialiased;overflow:hidden}
+.site{background:rgba(255,255,255,.95);padding:16px max(24px,env(safe-area-inset-left,0px))}
+.site a{font-size:clamp(22px,3vw,30px);font-weight:900;letter-spacing:-.025em;color:#0F172A;text-decoration:none}
+.site span{color:#F59E0B}
+main{position:relative;display:grid;place-items:center;padding:24px}
+main::before,main::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+main::before{width:420px;height:420px;top:-210px;right:-160px;background:rgba(30,64,175,.2)}
+main::after{width:300px;height:300px;bottom:-150px;left:-120px;background:rgba(245,158,11,.1)}
+.box{position:relative;z-index:1;width:min(440px,100%);background:#fff;color:#0F172A;border-radius:28px;padding:clamp(28px,5vw,40px);box-shadow:0 30px 60px -20px rgba(0,0,0,.5);text-align:center}
+.badge{display:inline-block;padding:6px 14px;border-radius:999px;background:#f1f5f9;font-size:13px;font-weight:600;color:#334155;margin-bottom:18px}
+h1{font-size:clamp(30px,5vw,40px);font-weight:900;letter-spacing:-.03em;line-height:1.05;margin:0 0 10px}
+h1 span{color:#F59E0B}
+p{color:#64748b;margin:0 0 26px}
+#gbtn{display:flex;justify-content:center;min-height:44px}
+.msg{margin:18px 0 0;font-size:14px;font-weight:600;min-height:1.5em}
+.msg.err{color:#e11d48}
+.back{display:inline-block;margin-top:22px;font-size:14px;font-weight:700;color:#64748b;text-decoration:none}
+.back:hover{color:#1E40AF}
+</style>
+</head>
+<body>
+<header class="site"><a href="/">Bernardo Morales<span>.</span></a></header>
+<main>
+  <div class="box">
+    <div class="badge">Área privada</div>
+    <h1>Calendario <span>docente</span></h1>
+    <p>Inicia sesión con tu cuenta de Google autorizada para continuar.</p>
+    <div id="gbtn"></div>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    <a class="back" href="/">← Volver a la web</a>
+  </div>
+</main>
+<script>
+{
+  const msg = document.getElementById('msg');
+  const say = (t, err) => { msg.textContent = t; msg.className = 'msg' + (err ? ' err' : ''); };
+  const raw = new URLSearchParams(location.search).get('next') || '/calendar/';
+  const dest = /^\/calendar(\/|$)/.test(raw) ? raw : '/calendar/'; // only ever go back to /calendar
+
+  const ERR = {
+    not_allowed: 'Esta cuenta de Google no tiene acceso.',
+    not_configured: 'El acceso todavía no está configurado.',
+    invalid_token: 'No se pudo verificar el inicio de sesión. Inténtalo de nuevo.',
+  };
+
+  async function onCredential({ credential }) {
+    say('Comprobando…');
+    try {
+      const r = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ credential }),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (r.ok && data.ok) { say('Acceso concedido'); location.replace(dest); return; }
+      say(ERR[data.error] || 'No se pudo iniciar sesión.', true);
+    } catch {
+      say('Error de conexión. Inténtalo de nuevo.', true);
+    }
+  }
+
+  async function start() {
+    let clientId = '';
+    try { clientId = (await (await fetch('/api/auth/config')).json()).clientId; } catch {}
+    if (!clientId) { say(ERR.not_configured, true); return; }
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.async = true;
+    s.onload = () => {
+      google.accounts.id.initialize({ client_id: clientId, callback: onCredential, ux_mode: 'popup', auto_select: true });
+      google.accounts.id.renderButton(document.getElementById('gbtn'), { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: 'es' });
+    };
+    s.onerror = () => say('No se pudo cargar Google. Revisa tu conexión.', true);
+    document.head.appendChild(s);
+  }
+  start();
+}
+</script>
+</body>
+</html>

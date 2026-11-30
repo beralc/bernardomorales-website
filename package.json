@@ -2,9 +2,14 @@
   "name": "bernardomorales-website",
   "private": true,
   "scripts": {
-    "build:css": "tailwindcss -c tailwind.index.config.js -i src/tailwind.css -o assets/css/index.css --minify && tailwindcss -c tailwind.portfolio.config.js -i src/tailwind.css -o assets/css/ai-portfolio.css --minify"
+    "build:css": "tailwindcss -c tailwind.index.config.cjs -i src/tailwind.css -o assets/css/index.css --minify && tailwindcss -c tailwind.portfolio.config.cjs -i src/tailwind.css -o assets/css/ai-portfolio.css --minify"
   },
   "devDependencies": {
     "tailwindcss": "3.4.19"
+  },
+  "type": "module",
+  "dependencies": {
+    "@vercel/functions": "3.12.0",
+    "jose": "6.2.18"
   }
 }

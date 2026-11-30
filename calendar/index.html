@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* Follows bernardomorales.com: Inter, navy #1E40AF, gold #F59E0B, dark navy #0F172A, off-white #F8FAFC */
-:root{--primary:#1E40AF;--gold:#F59E0B;--dark:#0F172A;--bg:#F8FAFC;--surf:#fff;--surf2:#f1f5f9;--ink:#0F172A;--mute:#64748b;--line:#e2e8f0;--mas:#1E40AF;--clil:#F59E0B;--ef:#059669;--ing:#7c3aed;--dl:#e11d48;--prac:#64748b;--tfg:#0284c7;--ss:#a855f7;--ex:#16a34a}
+:root{--primary:#1E40AF;--gold:#F59E0B;--dark:#0F172A;--bg:#F8FAFC;--surf:#fff;--surf2:#f1f5f9;--ink:#0F172A;--mute:#64748b;--line:#e2e8f0;--mas:#1E40AF;--clil:#F59E0B;--ef:#059669;--ing:#7c3aed;--dl:#e11d48;--prac:#64748b;--tfg:#0284c7;--ss:#a855f7;--own:#db2777;--ex:#16a34a}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
@@ -177,6 +177,29 @@ button{font:inherit;color:inherit}
 @media(max-width:900px){.tgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.stable thead{display:none}.stable tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stable td{border:0;padding:2px 0}}
 
+/* own events + forms */
+.addbtn{margin-top:14px;width:100%;border:1.5px dashed var(--line);background:transparent;border-radius:12px;padding:10px;font-weight:700;color:var(--primary);cursor:pointer;min-height:44px}
+.addbtn:hover{border-color:var(--primary);background:#f5f8ff}
+.evact{display:flex;gap:6px;margin-top:6px}
+.evact button,.ghost{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;cursor:pointer;min-height:32px}
+.evact button:hover,.ghost:hover{border-color:var(--primary);color:var(--primary)}
+.evact button.danger{border-color:var(--dl);color:var(--dl)}
+.evform{display:grid;gap:4px}
+.evform label{font-size:13px;font-weight:700;color:#334155;margin-top:8px}
+.evform input,.evform select,.evform textarea{font:inherit;font-size:16px;width:100%;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff;color:var(--ink)}
+.evform input:focus,.evform select:focus,.evform textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(30,64,175,.15)}
+.evform .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.formbtns{display:flex;gap:10px;align-items:center;margin-top:10px}
+.formerr{color:var(--dl);font-size:14px;font-weight:600;margin:6px 0 0;min-height:0}
+.formerr:empty{display:none}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+.copy:disabled{opacity:.6;cursor:default}
+.gcal .copy{width:100%;margin-top:12px}
+.gbtn{display:block;text-align:center;text-decoration:none;margin-bottom:4px}
+.icsrow{display:flex;gap:8px;margin-top:6px}
+.icsrow input{flex:1;font:inherit;font-size:13px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--mute);background:var(--surf2)}
+.pill.own{border-left-style:solid}
+
 /* hover detail */
 .tip{position:fixed;inset:auto;margin:0;z-index:60;width:max-content;max-width:min(320px,calc(100vw - 16px));background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 40px -12px rgba(15,23,42,.30);padding:14px 16px;font-size:14px}
 @supports (position-area: block-end){.tip.anch{position-anchor:--day;position-area:block-end span-all;position-try-fallbacks:flip-block,flip-inline,flip-block flip-inline;margin:6px}}
@@ -254,6 +277,7 @@ button{font:inherit;color:inherit}
       <section class="card detail" id="detail" aria-live="polite"></section>
       <section class="card"><h3>Asignaturas</h3><div class="filters" id="filters"></div></section>
       <section class="card"><h3>Fechas límite</h3><ul class="dls" id="dls"></ul></section>
+      <section class="card gcal"><h3>Google Calendar</h3><p class="hint">Suscríbete una vez y Google Calendar se mantiene al día solo, también con los eventos que añadas aquí.</p><button type="button" class="copy" id="icsBtn">Obtener enlace de suscripción</button><div id="icsOut"></div></section>
     </aside>
   </div>
 </main>
@@ -266,69 +290,62 @@ button{font:inherit;color:inherit}
 </footer>
 
 <script>
-{
-const S={
-  mas:{n:"17MEDB · Máster",short:"Máster",c:"var(--mas)",h:"20:00–22:00"},
-  clil:{n:"62GEPR · CLIL (C/D)",short:"CLIL",c:"var(--clil)",h:"18:00–20:00"},
-  ef:{n:"23GEPR · CLIL Educación Física",short:"CLIL EF",c:"var(--ef)",h:"18:00–20:00"},
-  ing:{n:"65GEPR / 14GEPR · Inglés aula II",short:"Inglés II",c:"var(--ing)",h:"20:00–22:00"},
-  prac:{n:"Prácticas III y IV",short:"Prácticas",c:"var(--prac)"},
-  tfg:{n:"TFG",short:"TFG",c:"var(--tfg)"}
-};
-const ses={
-  mas:"01-07 01-14 01-21 01-28 02-02 02-03 02-09 02-10 02-16 02-17 02-23 02-24 03-02",
-  clil:"02-11 02-18 02-25 03-04 03-11 03-16 03-18 03-25 04-08 04-15 04-22 04-29 05-06",
-  ef:"02-08 02-15 02-22 03-01 03-08 03-15 03-22 04-12 04-19 04-26 05-03",
-  ing:"01-15"
-};
-const tent={ef:true};
-const notes={"clil:02-11":"tutoría colectiva inicial","clil:05-06":"tutoría colectiva final","clil:03-16":"sesión extra en martes","mas:03-02":"última sesión","ing:01-15":"tutoría colectiva final","ef:02-08":"primera sesión","ef:05-03":"tutoría colectiva final"};
-const dl=[
-  ["01-11","Aulas 62GEPR y 23GEPR configuradas + guía docente",null],
-  ["02-01","Aulas publicadas + anuncio de bienvenida",null],
-  ["04-09","Examen Máster · 1ª convocatoria","mas"],
-  ["04-21","Examen Máster · 2ª convocatoria","mas"],
-  ["05-03","Portafolio 2ª C 65GEPR · portafolio 1ª C 23GEPR","ing"],
-  ["05-06","Portafolio 1ª C CLIL 62GEPR","clil"],
-  ["05-07","Portafolio 1ª C 14GEPR (asíncrona)","ing"],
-  ["05-17","Memoria de prácticas · 1ª conv.","prac"],
-  ["05-28","Borrador TFG","tfg"],
-  ["06-04","Fin del periodo de prácticas","prac"],
-  ["06-11","Portafolio 2ª C (62GEPR, 23GEPR, 14GEPR)",null],
-  ["06-14","Memoria de prácticas · 2ª conv.","prac"],
-  ["06-21","Depósito TFG","tfg"],
-  ["07-05","Defensas TFG (5–9 jul)","tfg"],
-  ["07-19","Acta del 2º claustro horizontal",null]
-];
-const hol=new Set("01-01 01-06 01-22 03-19 03-26 04-05 06-24".split(" "));
-const nl=new Set("01-04 01-05 03-29 03-30 03-31 04-01 04-02".split(" "));
-const mad={"01-01":"Año Nuevo","01-06":"Epifanía","03-19":"San José","03-25":"Jueves Santo","03-26":"Viernes Santo","05-01":"Día del Trabajo"};
+(async()=>{
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toLogin=()=>{location.href="/login/?next=/calendar/"};
+
+/* The schedule and your own events come from the server, only with a valid Google session. */
+let data;
+try{
+  const r=await fetch("/api/schedule",{credentials:"same-origin",cache:"no-store"});
+  if(r.status===401){toLogin();return}
+  if(!r.ok)throw new Error();
+  data=await r.json();
+}catch{
+  $("grid").innerHTML=`<p class="empty" style="padding:22px">No se pudo cargar el calendario. Recarga la página.</p>`;
+  return;
+}
+const SCH=data.schedule;
+const S={...SCH.subjects,own:{n:"Mis eventos",short:"",c:"var(--own)"}};
+const ses=SCH.sessions,tent=SCH.tentative,notes=SCH.notes,dl=SCH.deadlines,mad=SCH.madrid;
+const hol=new Set(SCH.viuHolidays),nl=new Set(SCH.noLectivo);
 const K=d=>String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const range=(a,b)=>{const o=[],d=new Date("2027-"+a+"T12:00"),e=new Date("2027-"+b+"T12:00");while(d<=e){o.push(K(d));d.setDate(d.getDate()+1)}return o};
-const ex1=new Set([...range("01-25","02-05"),...range("05-17","05-28")]);
-const ex2=new Set(range("06-01","07-02"));
-const ss=new Set(range("03-21","03-28"));
+const ex1=new Set(SCH.exams1.flatMap(([a,b])=>range(a,b)));
+const ex2=new Set(SCH.exams2.flatMap(([a,b])=>range(a,b)));
+const ss=new Set(range(...SCH.semanaSanta));
+const TFG_STEPS=SCH.tfgSteps;
 const MES=["enero","febrero","marzo","abril","mayo","junio","julio"];
 const MS=["ene","feb","mar","abr","may","jun","jul"];
 const DOW=["lunes","martes","miércoles","jueves","viernes","sábado","domingo"];
 const DW=["lun","mar","mié","jue","vie","sáb","dom"];
-const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const wdOf=k=>(new Date("2027-"+k+"T12:00").getDay()+6)%7;
 const key=(m,d)=>String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
 const now=new Date(),todayK=now.getFullYear()===2027?K(now):"";
 
-const byDay={};
-for(const s in ses)ses[s].split(" ").forEach(d=>(byDay[d]=byDay[d]||[]).push({s}));
-dl.forEach(([d,t,s])=>(byDay[d]=byDay[d]||[]).push({dl:t,s}));
+let CUSTOM=Array.isArray(data.events)?data.events:[];
+let byDay={};
+function rebuild(){
+  byDay={};
+  const add=(k,v)=>(byDay[k]=byDay[k]||[]).push(v);
+  dl.forEach(([d,t,s])=>add(d,{dl:t,s}));
+  for(const s in ses)ses[s].split(" ").forEach(d=>add(d,{s}));
+  CUSTOM.filter(e=>e.date&&e.date.startsWith("2027-")).sort((a,b)=>(a.start||"").localeCompare(b.start||"")).forEach(e=>add(e.date.slice(5),{own:e}));
+}
+rebuild();
 
 const st={view:"mes",m:0,sel:null,on:Object.fromEntries(Object.keys(S).map(x=>[x,true]))};
-const vis=k=>(byDay[k]||[]).filter(e=>!e.s||st.on[e.s]);
-const $=id=>document.getElementById(id);
+const vis=k=>(byDay[k]||[]).filter(e=>e.own?st.on.own:(!e.s||st.on[e.s]));
+const ownColor=e=>e.subject&&S[e.subject]?S[e.subject].c:"var(--own)";
+const ownTime=e=>e.start?(e.end?`${e.start}–${e.end}`:e.start):"Todo el día";
 
 function events(k){
-  return vis(k).map(e=>e.dl
-    ?{c:"var(--dl)",t:e.dl,sub:"Fecha límite"}
-    :{c:S[e.s].c,t:S[e.s].n,sub:S[e.s].h+(notes[e.s+":"+k]?" · "+notes[e.s+":"+k]:"")+(tent[e.s]?" · propuesta":"")});
+  return vis(k).map(e=>{
+    if(e.dl)return{c:"var(--dl)",t:e.dl,sub:"Fecha límite"};
+    if(e.own){const o=e.own;return{c:ownColor(o),t:o.title,sub:[ownTime(o),o.subject&&S[o.subject]?S[o.subject].short:"",o.note].filter(Boolean).join(" · "),id:o.id}}
+    return{c:S[e.s].c,t:S[e.s].n,sub:S[e.s].h+(notes[e.s+":"+k]?" · "+notes[e.s+":"+k]:"")+(tent[e.s]?" · propuesta":"")};
+  });
 }
 function tags(k){
   const wd=wdOf(k),T=[];
@@ -340,21 +357,27 @@ function tags(k){
   if(wd<5&&ex2.has(k))T.push(["","Exámenes 2ª conv."]);
   return T;
 }
-function dayHTML(k){
+function dayHTML(k,editable){
   const [mm,dd]=k.split("-"),E=events(k),T=tags(k);
   return `<p class="dhead">${DOW[wdOf(k)]} ${+dd} de ${MES[+mm-1]}</p>`+
     (T.length?`<div class="dtags">${T.map(([c,t])=>`<span class="tag ${c}">${esc(t)}</span>`).join("")}</div>`:"")+
-    (E.length?E.map(e=>`<div class="ev" style="--c:${e.c}"><i></i><div><b>${esc(e.t)}</b><span>${esc(e.sub)}</span></div></div>`).join(""):`<p class="empty">Nada programado</p>`);
+    (E.length?E.map(e=>`<div class="ev" style="--c:${e.c}"><i></i><div><b>${esc(e.t)}</b><span>${esc(e.sub)}</span>${editable&&e.id?`<div class="evact"><button type="button" data-edit="${esc(e.id)}">Editar</button><button type="button" data-del="${esc(e.id)}">Borrar</button></div>`:""}</div></div>`).join(""):`<p class="empty">Nada programado</p>`)+
+    (editable?`<button type="button" class="addbtn" data-add="${k}">+ Añadir evento</button>`:"");
 }
 const label=k=>{const [mm,dd]=k.split("-");return `${DOW[wdOf(k)]} ${+dd} de ${MES[+mm-1]}: `+([...tags(k).map(t=>t[1]),...events(k).map(e=>e.t+", "+e.sub)].join("; ")||"nada programado")};
 
 function tabs(){
   $("tabs").innerHTML=MES.map((m,i)=>{
     let n=0;const w=[],days=new Date(2027,i+1,0).getDate();
-    for(let d=1;d<=days;d++){const c=vis(key(i,d)).filter(e=>!e.dl).length;n+=c;const wk=Math.floor((d-1)/7);w[wk]=(w[wk]||0)+c}
+    for(let d=1;d<=days;d++){const c=vis(key(i,d)).filter(e=>e.s&&!e.dl&&!e.own).length;n+=c;const wk=Math.floor((d-1)/7);w[wk]=(w[wk]||0)+c}
     const on=i===st.m;
     return `<button data-m="${i}" aria-current="${on}"><b>${m[0].toUpperCase()+m.slice(1,3)}</b><span>${n} ${n===1?"clase":"clases"}</span><span class="load">${w.map(c=>`<i style="${c?`background:${on?"#0F172A":"#F59E0B"};opacity:${Math.min(1,.3+c*.25)}`:""}"></i>`).join("")}</span></button>`;
   }).join("");
+}
+function pill(e){
+  if(e.dl)return `<span class="pill dl">${esc(e.dl.split(" ·")[0].split(" (")[0])}</span>`;
+  if(e.own)return `<span class="pill own" style="--c:${ownColor(e.own)}">${e.own.start?`<small>${esc(e.own.start)}</small>`:""}${esc(e.own.title)}</span>`;
+  return `<span class="pill${tent[e.s]?" tent":""}" style="--c:${S[e.s].c}"><small>${S[e.s].h.slice(0,5)}</small>${S[e.s].short}</span>`;
 }
 function month(){
   const m=st.m,first=new Date(2027,m,1,12),days=new Date(2027,m+1,0).getDate(),off=(first.getDay()+6)%7;
@@ -366,9 +389,7 @@ function month(){
     const k=key(m,d),wd=(off+d-1)%7;
     const cls=["cell",wd>4?"we":"",hol.has(k)?"hol":"",nl.has(k)?"nl":"",ss.has(k)?"ss":"",wd<5&&ex1.has(k)?"ex":"",wd<5&&ex2.has(k)?"ex2":"",k===todayK?"today":""].join(" ");
     const P=vis(k);
-    const pills=P.slice(0,3).map(e=>e.dl
-      ?`<span class="pill dl">${esc(e.dl.split(" ·")[0].split(" (")[0])}</span>`
-      :`<span class="pill${tent[e.s]?" tent":""}" style="--c:${S[e.s].c}"><small>${S[e.s].h.slice(0,5)}</small>${S[e.s].short}</span>`).join("")+(P.length>3?`<span class="more">+${P.length-3} más</span>`:"");
+    const pills=P.slice(0,3).map(pill).join("")+(P.length>3?`<span class="more">+${P.length-3} más</span>`:"");
     h+=`<button type="button" class="${cls}" data-k="${k}" aria-selected="${k===st.sel}" aria-label="${esc(label(k))}"><span class="num"><span>${d}</span>${mad[k]?`<em>${mad[k]}</em>`:""}</span>${pills}</button>`;
   }
   const rest=(7-(off+days)%7)%7;for(let i=0;i<rest;i++)h+=`<div class="cell out"></div>`;
@@ -388,37 +409,95 @@ function agenda(){
   $("agenda").innerHTML=h||`<p class="empty">No hay nada con estos filtros.</p>`;
 }
 function detail(){
-  $("detail").innerHTML=st.sel?dayHTML(st.sel):`<p class="dhead">Elige un día</p><p class="empty">Toca o haz clic en un día del calendario para ver todo lo que tienes.</p>`;
+  $("detail").innerHTML=(data.eventsError?`<p class="formerr">No se pudieron cargar tus eventos guardados.</p>`:"")+
+    (st.sel?dayHTML(st.sel,true):`<p class="dhead">Elige un día</p><p class="empty">Toca o haz clic en un día del calendario para ver todo lo que tienes.</p>`);
 }
 function filters(){
   $("filters").innerHTML=Object.entries(S).map(([s,v])=>`<button id="f-${s}" data-s="${s}" aria-pressed="${st.on[s]}" style="--c:${v.c}"><span class="box"></span><span class="lbl">${v.n}</span><small>${v.h?v.h.replace(/:00/g,""):""}</small></button>`).join("");
 }
 $("dls").innerHTML=dl.map(([d,t])=>{const [mm,dd]=d.split("-");const past=new Date("2027-"+d+"T23:59")<now;return `<li class="${past?"past":""}"><time>${+dd} ${MS[+mm-1]}</time><span>${esc(t)}</span></li>`}).join("");
 
-/* TFG: students are personal data. They are never in this file or the repo: /api/tfg returns them
-   from a Vercel environment variable, and only to a signed-in, allowed Google account. */
+/* ---------- add / edit / delete your own events ---------- */
+function openForm(ev,dateKey){
+  const e=ev||{title:"",date:"2027-"+dateKey,start:"",end:"",subject:"",note:""};
+  const opts=[["","Ninguna"],...Object.entries(SCH.subjects).map(([k,v])=>[k,v.n])].map(([k,n])=>`<option value="${k}"${e.subject===k?" selected":""}>${esc(n)}</option>`).join("");
+  $("detail").innerHTML=`<form class="evform" id="evForm" novalidate>
+    <p class="dhead">${ev?"Editar evento":"Nuevo evento"}</p>
+    <label for="ef-title">Título</label><input id="ef-title" maxlength="120" required value="${esc(e.title)}" placeholder="Ej. Tutoría con Lara">
+    <label for="ef-date">Fecha</label><input id="ef-date" type="date" min="2027-01-01" max="2027-07-31" required value="${esc(e.date)}">
+    <div class="two"><div><label for="ef-start">Inicio</label><input id="ef-start" type="time" value="${esc(e.start)}"></div><div><label for="ef-end">Fin</label><input id="ef-end" type="time" value="${esc(e.end)}"></div></div>
+    <label for="ef-subj">Asignatura (color)</label><select id="ef-subj">${opts}</select>
+    <label for="ef-note">Nota</label><textarea id="ef-note" rows="3" maxlength="500">${esc(e.note)}</textarea>
+    <p class="formerr" id="ef-err" role="alert"></p>
+    <div class="formbtns"><button type="submit" class="copy" id="ef-save">Guardar</button><button type="button" class="ghost" id="ef-cancel">Cancelar</button></div>
+    <p class="hint">Sin hora de inicio, el evento ocupa todo el día.</p>
+  </form>`;
+  $("ef-title").focus();
+  $("ef-cancel").addEventListener("click",detail);
+  $("evForm").addEventListener("submit",async ev2=>{
+    ev2.preventDefault();
+    const body={title:$("ef-title").value,date:$("ef-date").value,start:$("ef-start").value,end:$("ef-end").value,subject:$("ef-subj").value,note:$("ef-note").value};
+    if(!body.title.trim()){$("ef-err").textContent="El título es obligatorio.";$("ef-title").focus();return}
+    if(!/^2027-0[1-7]-\d{2}$/.test(body.date)){$("ef-err").textContent="Elige una fecha entre enero y julio de 2027.";$("ef-date").focus();return}
+    if(ev)body.id=ev.id;
+    $("ef-save").disabled=true;$("ef-save").textContent="Guardando…";
+    try{
+      const r=await fetch("/api/events",{method:ev?"PUT":"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+      if(r.status===401){toLogin();return}
+      const out=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(out.error||"No se pudo guardar.");
+      CUSTOM=out.events;rebuild();
+      st.sel=body.date.slice(5);st.m=+body.date.slice(5,7)-1;st.view=st.view==="tfg"?"mes":st.view;
+      render();
+    }catch(err){$("ef-err").textContent=err.message||"No se pudo guardar.";$("ef-save").disabled=false;$("ef-save").textContent="Guardar"}
+  });
+}
+async function removeEvent(id,btn){
+  if(btn.dataset.confirm!=="1"){btn.dataset.confirm="1";btn.textContent="¿Seguro? Pulsa otra vez";btn.classList.add("danger");setTimeout(()=>{if(btn.isConnected){btn.dataset.confirm="";btn.textContent="Borrar";btn.classList.remove("danger")}},4000);return}
+  btn.disabled=true;btn.textContent="Borrando…";
+  try{
+    const r=await fetch("/api/events?id="+encodeURIComponent(id),{method:"DELETE",credentials:"same-origin"});
+    if(r.status===401){toLogin();return}
+    const out=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(out.error);
+    CUSTOM=out.events;rebuild();render();
+  }catch{btn.disabled=false;btn.textContent="No se pudo borrar"}
+}
+$("detail").addEventListener("click",e=>{
+  const a=e.target.closest("[data-add]"),ed=e.target.closest("[data-edit]"),de=e.target.closest("[data-del]");
+  if(a)openForm(null,a.dataset.add);
+  else if(ed)openForm(CUSTOM.find(x=>x.id===ed.dataset.edit),null);
+  else if(de)removeEvent(de.dataset.del,de);
+});
+
+/* ---------- Google Calendar subscription ---------- */
+$("icsBtn").addEventListener("click",async()=>{
+  const b=$("icsBtn");b.disabled=true;b.textContent="Cargando…";
+  try{
+    const r=await fetch("/api/ics-link",{credentials:"same-origin",cache:"no-store"});
+    if(r.status===401){toLogin();return}
+    const {url}=await r.json();
+    const gcal="https://calendar.google.com/calendar/r?cid="+encodeURIComponent(url.replace(/^https:/,"webcal:"));
+    $("icsOut").innerHTML=`<a class="copy gbtn" href="${esc(gcal)}" target="_blank" rel="noopener noreferrer">Añadir a Google Calendar</a>
+      <label for="icsUrl" class="hint">O copia el enlace y pégalo en Google Calendar → Otros calendarios → + → Desde URL:</label>
+      <div class="icsrow"><input id="icsUrl" readonly value="${esc(url)}"><button type="button" class="ghost" id="icsCopy">Copiar</button></div>
+      <p class="hint">No compartas este enlace: quien lo tenga puede ver el calendario (no incluye estudiantes). Google lo actualiza cada pocas horas.</p>`;
+    b.hidden=true;
+    $("icsCopy").addEventListener("click",async e=>{try{await navigator.clipboard.writeText(url);e.target.textContent="Copiado ✓"}catch{$("icsUrl").select();e.target.textContent="Selecciónalo y copia"}});
+  }catch{b.disabled=false;b.textContent="No se pudo obtener. Reintentar"}
+});
+
+/* ---------- TFG ---------- */
 let STUDENTS=null,studentsErr="";
 async function loadStudents(){
   try{
     const r=await fetch("/api/tfg",{credentials:"same-origin",cache:"no-store"});
-    if(r.status===401){location.href="/login/?next=/calendar/";return}
+    if(r.status===401){toLogin();return}
     if(!r.ok)throw new Error();
     STUDENTS=(await r.json()).students||[];
   }catch{STUDENTS=[];studentsErr="No se pudo cargar la lista de estudiantes."}
   if(st.view==="tfg")tfg();
 }
-const TFG_STEPS=[
-  ["1ª convocatoria",[
-    ["2026-10-14","Tutoría colectiva TFG",""],
-    ["2026-10-19","Seminarios de investigación","19 y 26 oct · 2, 9 y 16 nov"],
-    ["2027-05-28","Entrega del borrador",""],
-    ["2027-06-21","Depósito del TFG",""],
-    ["2027-07-05","Periodo de defensa","5–9 jul 2027"]]],
-  ["2ª convocatoria",[
-    ["2027-07-23","Entrega del borrador",""],
-    ["2027-09-06","Depósito del TFG",""],
-    ["2027-09-20","Periodo de defensa","20–24 sep 2027"]]]
-];
 function tfg(){
   const today=new Date();today.setHours(0,0,0,0);
   const all=TFG_STEPS.flatMap(c=>c[1]);
@@ -454,7 +533,7 @@ function render(){
   ["mes","agenda","tfg"].forEach(x=>$("v-"+x).setAttribute("aria-pressed",v===x));
   if(v==="mes")month();else if(v==="agenda")agenda();else tfg();
 }
-const firstIn=m=>{const days=new Date(2027,m+1,0).getDate();for(let d=1;d<=days;d++){if(vis(key(m,d)).length)return key(m,d)}return null};
+const firstIn=m=>{const days=new Date(2027,m+1,0).getDate();for(let d=1;d<=days;d++){if(vis(key(m,d)).length)return key(m,d)}return key(m,1)};
 const go=m=>{st.m=Math.max(0,Math.min(6,m));st.sel=firstIn(st.m);render()};
 
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.view="mes";go(+b.dataset.m)});
@@ -466,6 +545,7 @@ $("v-tfg").addEventListener("click",()=>{st.view="tfg";render()});
 if(location.hash==="#tfg")st.view="tfg";
 $("filters").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.on[b.dataset.s]=!st.on[b.dataset.s];render();$("f-"+b.dataset.s)?.focus()});
 $("grid").addEventListener("click",e=>{const c=e.target.closest(".cell[data-k]");if(!c)return;hide();st.sel=c.dataset.k;detail();document.querySelectorAll(".cell[aria-selected=true]").forEach(x=>x.setAttribute("aria-selected","false"));c.setAttribute("aria-selected","true")});
+$("grid").addEventListener("dblclick",e=>{const c=e.target.closest(".cell[data-k]");if(c){hide();st.sel=c.dataset.k;openForm(null,c.dataset.k)}});
 $("agenda").addEventListener("click",e=>{const r=e.target.closest(".arow");if(!r)return;st.sel=r.dataset.k;detail()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")hide();else if(e.target===document.body&&st.view==="mes"){if(e.key==="ArrowLeft")go(st.m-1);if(e.key==="ArrowRight")go(st.m+1)}});
 
@@ -478,7 +558,7 @@ if(hasAnchor)tip.classList.add("anch");
 document.body.appendChild(tip);
 let cur=null,hideT=0;
 function show(c){
-  tip.innerHTML=dayHTML(c.dataset.k);
+  tip.innerHTML=dayHTML(c.dataset.k,false);
   if(cur&&cur!==c)cur.style.anchorName="";
   cur=c;if(hasAnchor)c.style.anchorName="--day";
   if(hasPop){if(!tip.matches(":popover-open"))tip.showPopover()}else tip.hidden=false;
@@ -494,7 +574,7 @@ tip.addEventListener("mouseleave",later);
 addEventListener("scroll",()=>{if(cur&&!hasAnchor)hide()},{passive:true});
 
 go(now.getFullYear()===2027?Math.min(6,now.getMonth()):0);
-}
+})();
 </script>
 </body>
 </html>
